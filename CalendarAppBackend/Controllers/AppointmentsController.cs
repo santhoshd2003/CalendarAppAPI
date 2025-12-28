@@ -19,7 +19,7 @@ namespace CalendarAppBackend.Controllers
             _service = service;
         }
 
-        [HttpGet]
+        [HttpGet("Get")]
         public async Task<IActionResult> GetAppointments()
         {
             var userId = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)!.Value);
@@ -41,7 +41,7 @@ namespace CalendarAppBackend.Controllers
             return Ok(result);
         }
 
-        [HttpPost]
+        [HttpPost("Create")]
         public async Task<IActionResult> CreateAppointment([FromBody] AppointmentCreateDto dto)
         {
             var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
@@ -79,7 +79,7 @@ namespace CalendarAppBackend.Controllers
             }
         }
 
-        [HttpPut("{id}")]
+        [HttpPut("Update/{id}")]
         public async Task<IActionResult> UpdateAppointment(int id, [FromBody] AppointmentUpdateDto dto)
         {
             var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
@@ -121,7 +121,7 @@ namespace CalendarAppBackend.Controllers
             }
         }
 
-        [HttpDelete("{id}")]
+        [HttpDelete("Delete/{id}")]
         public async Task<IActionResult> DeleteAppointment(int id)
         {
             var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
