@@ -1,0 +1,25 @@
+## Build results
+bin/
+obj/
+
+## Visual Studio
+.vs/
+
+## Rider
+.idea/
+
+## User-specific files
+*.user
+*.suo
+
+## NuGet
+*.nupkg
+project.assets.json
+project.nuget.cache
+
+## Logs
+*.log
+
+## OS files
+Thumbs.db
+.DS_Store

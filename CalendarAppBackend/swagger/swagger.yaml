@@ -3,13 +3,14 @@ info:
   title: CalendarApp API
   version: v1
 paths:
-  /api/Appointments:
+  /api/Appointments/Get:
     get:
       tags:
         - Appointments
       responses:
         '200':
           description: Success
+  /api/Appointments/Create:
     post:
       tags:
         - Appointments
@@ -27,7 +28,7 @@ paths:
       responses:
         '200':
           description: Success
-  '/api/Appointments/{id}':
+  '/api/Appointments/Update/{id}':
     put:
       tags:
         - Appointments
@@ -52,6 +53,7 @@ paths:
       responses:
         '200':
           description: Success
+  '/api/Appointments/Delete/{id}':
     delete:
       tags:
         - Appointments

@@ -10,6 +10,9 @@ using CalendarAppBackend.Helpers;           // For JwtSettings & JwtTokenGenerat
 using Microsoft.IdentityModel.Tokens;       // For TokenValidationParameters & SymmetricSecurityKey
 using System.Text;
 using System.Diagnostics.CodeAnalysis;                          // For Encoding
+using Microsoft.AspNetCore.RateLimiting;
+using System.Threading.RateLimiting;
+
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -42,6 +45,45 @@ builder.Services.AddAuthentication("Bearer")
     });
 
 builder.Services.AddAuthorization();
+
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+
+    //  LOGIN LIMIT (Very strict)
+    options.AddFixedWindowLimiter("LoginPolicy", opt =>
+    {
+        opt.PermitLimit = 5;                 // 5 attempts
+        opt.Window = TimeSpan.FromMinutes(1);
+        opt.QueueLimit = 0;
+    });
+
+    //  REGISTER LIMIT
+    options.AddFixedWindowLimiter("RegisterPolicy", opt =>
+    {
+        opt.PermitLimit = 3;                 // 3 registrations
+        opt.Window = TimeSpan.FromMinutes(10);
+        opt.QueueLimit = 0;
+    });
+
+    //  READ APPOINTMENTS
+    options.AddFixedWindowLimiter("AppointmentReadPolicy", opt =>
+    {
+        opt.PermitLimit = 60;                // read-heavy
+        opt.Window = TimeSpan.FromMinutes(1);
+        opt.QueueLimit = 10;
+    });
+
+    //  WRITE APPOINTMENTS
+    options.AddFixedWindowLimiter("AppointmentWritePolicy", opt =>
+    {
+        opt.PermitLimit = 20;                // DB writes
+        opt.Window = TimeSpan.FromMinutes(1);
+        opt.QueueLimit = 0;
+    });
+});
+
+
 
 
 
@@ -133,6 +175,7 @@ app.UseSwaggerUI(c =>
 
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter();
 app.UseCors("AllowReactApp");
 app.MapControllers();
 app.Run();
